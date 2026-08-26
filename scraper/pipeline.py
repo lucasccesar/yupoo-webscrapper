@@ -1,0 +1,45 @@
+import time
+
+from scraper.album_detail import fetch_album_detail
+from scraper.http_client import RATE_LIMIT_DELAY_SECONDS, make_session
+from scraper.listing import fetch_listing_page
+from scraper.parser import parse_title
+from scraper.storage import get_known_album_ids, save_album
+
+
+def run_scrape(conn, team_aliases: dict[str, int], max_pages: int | None = None) -> int:
+    session = make_session()
+    known_ids = get_known_album_ids(conn)
+    new_count = 0
+    page = 1
+
+    while True:
+        stubs = fetch_listing_page(session, page)
+        if not stubs:
+            break
+
+        hit_known_album = False
+        for stub in stubs:
+            if stub.id in known_ids:
+                hit_known_album = True
+                break
+
+            detail = fetch_album_detail(session, stub.id)
+            time.sleep(RATE_LIMIT_DELAY_SECONDS)
+            if detail is None:
+                continue
+
+            parsed = parse_title(detail.title_raw, team_aliases)
+            save_album(conn, detail, parsed)
+            known_ids.add(stub.id)
+            new_count += 1
+
+        if hit_known_album:
+            break
+
+        page += 1
+        if max_pages is not None and page > max_pages:
+            break
+        time.sleep(RATE_LIMIT_DELAY_SECONDS)
+
+    return new_count
