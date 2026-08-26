@@ -1,0 +1,50 @@
+from scraper.parser import parse_title
+
+TEAM_ALIASES = {"brazil": 1, "real madrid": 2}
+
+
+def test_parses_typical_player_version_title():
+    parsed = parse_title("Player version 2026 Brazil home 1:1 Jersey S-XXXXL", TEAM_ALIASES)
+
+    assert parsed.team_id == 1
+    assert parsed.kit_type == "home"
+    assert parsed.version == "jogador"
+    assert parsed.season == "2026"
+    assert parsed.needs_review is False
+
+
+def test_parses_fan_version_with_season_range():
+    parsed = parse_title("2024/25 Real Madrid Away Fan Version Jersey", TEAM_ALIASES)
+
+    assert parsed.team_id == 2
+    assert parsed.kit_type == "away"
+    assert parsed.version == "torcedor"
+    assert parsed.season == "2024/2025"
+    assert parsed.needs_review is False
+
+
+def test_parses_retro_kit_with_pre_2000_season():
+    parsed = parse_title("Retro 1998 Brazil Home Jersey", TEAM_ALIASES)
+
+    assert parsed.kit_type == "home"
+    assert parsed.version == "retro"
+    assert parsed.season == "1998"
+
+
+def test_unrecognized_title_falls_back_to_desconhecido_and_needs_review():
+    parsed = parse_title("FIFA World Cup 2026", TEAM_ALIASES)
+
+    assert parsed.team_id is None
+    assert parsed.kit_type == "desconhecido"
+    assert parsed.version == "desconhecido"
+    assert parsed.season == "2026"
+    assert parsed.needs_review is True
+
+
+def test_known_team_with_unrecognized_kit_type_still_needs_review_if_version_also_unknown():
+    parsed = parse_title("Brazil Special Collector Item", TEAM_ALIASES)
+
+    assert parsed.team_id == 1
+    assert parsed.kit_type == "desconhecido"
+    assert parsed.version == "desconhecido"
+    assert parsed.needs_review is True
