@@ -74,22 +74,31 @@ def test_parses_retro_kit_with_pre_2000_season():
     assert parsed.season == "1998"
 
 
-def test_unrecognized_title_falls_back_to_jogador_version_but_still_needs_review():
+def test_unrecognized_title_falls_back_to_special_and_jogador_but_still_needs_review():
     parsed = parse_title("FIFA World Cup 2026", TEAM_ALIASES)
 
     assert parsed.team_id is None
-    assert parsed.kit_type == "desconhecido"
+    assert parsed.kit_type == "special"
     assert parsed.version == "jogador"
     assert parsed.season == "2026"
     assert parsed.needs_review is True
 
 
-def test_known_team_with_unrecognized_kit_type_still_needs_review():
+def test_known_team_with_no_kit_type_wording_defaults_to_special_and_does_not_need_review():
     parsed = parse_title("Brazil Collector Item", TEAM_ALIASES)
 
     assert parsed.team_id == 1
-    assert parsed.kit_type == "desconhecido"
+    assert parsed.kit_type == "special"
     assert parsed.version == "jogador"
+    assert parsed.needs_review is False
+
+
+def test_needs_review_is_driven_only_by_team_now():
+    # kit_type/version/garment/age_group all have confident defaults now, so
+    # the only thing left that can make an album need review is a missing team
+    parsed = parse_title("Something with no team at all", TEAM_ALIASES)
+
+    assert parsed.team_id is None
     assert parsed.needs_review is True
 
 
@@ -149,3 +158,9 @@ def test_special_edition_kit_type():
 
     assert parsed.kit_type == "special"
     assert parsed.needs_review is False
+
+
+def test_centenary_edition_is_special_kit_type():
+    parsed = parse_title("2026/27 Arsenal Centenary Edition Jersey S-XXXXL", TEAM_ALIASES)
+
+    assert parsed.kit_type == "special"

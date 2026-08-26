@@ -41,7 +41,7 @@ Se o Álbum é infantil ou adulto. Independente de Tipo, Versão e Peça. Fallba
 _Avoid_: Idade, Tamanho (Tamanho é uma dimensão física à parte, não capturada)
 
 **Tipo (Kit Type)**:
-A categoria do uniforme retratado no Álbum — home, away, third, goalkeeper, etc. Campo aberto: novos valores são reconhecidos conforme aparecem, sem lista fixa travada.
+A categoria do uniforme retratado no Álbum — home, away, third, goalkeeper, special (edição especial/comemorativa, ex.: "Centenary Edition"), etc. Campo aberto: novos valores são reconhecidos conforme aparecem, sem lista fixa travada. Fallback é `"special"`, não Desconhecido — mesma lógica de Peça/Versão/Faixa Etária.
 _Avoid_: Categoria, Modelo
 
 **Versão (Version)**:
@@ -52,13 +52,9 @@ _Avoid_: Qualidade, Grade, Retrô (Retrô não é Versão — é implícito na T
 O ano ou intervalo de anos ao qual o uniforme se refere, extraído do Título Raw.
 _Avoid_: Ano, Ciclo
 
-**Desconhecido**:
-O valor de Tipo quando o Título Raw não contém um termo reconhecido. É um resultado válido de parsing incerto, nunca tratado como erro. Peça, Faixa Etária e Versão não usam Desconhecido — têm fallback próprio (camisa/adulto/jogador) por serem a opção correta na maioria dos casos.
-_Avoid_: Null, Vazio, Erro
-
 **Necessita Revisão (needs_review)**:
-Marca um Álbum cujo Time não foi identificado, ou cujo Tipo veio Desconhecido — sinaliza parsing de baixa confiança para revisão futura (manual ou por reprocessamento das regras). Peça, Faixa Etária e Versão nunca disparam Necessita Revisão sozinhos: seus fallbacks são presunções aceitas, não incerteza.
-_Avoid_: Pendente, Inválido
+Marca um Álbum cujo Time não foi identificado a partir do Título Raw — o único campo sem um fallback confiante. Tipo, Versão, Peça e Faixa Etária sempre resolvem pra um valor plausível (special/jogador/camisa/adulto) e nunca disparam Necessita Revisão sozinhos: seus fallbacks são presunções aceitas, não incerteza.
+_Avoid_: Pendente, Inválido, Desconhecido (não existe mais um valor "desconhecido" nos campos — Time é encontrado ou não, não há meio-termo)
 
 **Marca d'água (Watermark)**:
 O Álbum mais recente já coletado em uma execução anterior. Uma nova coleta percorre a Loja do mais novo para o mais antigo e para assim que encontra a Marca d'água, presumindo que tudo além dela já foi coletado.

@@ -11,11 +11,14 @@ SEASON_PATTERN = re.compile(
     r"|\b((?:19|20)\d{2})\b"
 )
 
+# Fallback é "special": qualquer título que não bata com nenhuma categoria
+# conhecida (home/away/goleiro/treino/...) é, na prática, algum tipo de
+# edição/variante especial — mesma lógica de Peça/Versão/Faixa Etária.
 KIT_TYPE_KEYWORDS: list[tuple[str, list[str]]] = [
     ("goleiro", ["goalkeeper", "goleiro", "gk"]),
     ("terceiro", ["third", "3rd", "iii"]),
     ("quarto", ["fourth", "4th", "iv"]),
-    ("special", ["special edition", "special"]),
+    ("special", ["special edition", "special", "centenary edition", "centenary"]),
     ("treino", ["training", "treino"]),
     ("hino", ["anthem", "hino"]),
     ("away", ["away"]),
@@ -125,12 +128,14 @@ def parse_title(title_raw: str, team_aliases: dict[str, int]) -> ParsedTitle:
     text = f" {title_raw.lower()} "
 
     team_id = _find_team(text, team_aliases)
-    kit_type = _find_first_keyword(text, KIT_TYPE_KEYWORDS)
+    kit_type = _find_first_keyword(text, KIT_TYPE_KEYWORDS, default="special")
     version = _find_first_keyword(text, VERSION_KEYWORDS, default="jogador")
     season = _find_season(text)
     garment = _find_garment(text)
     age_group = _find_age_group(text)
-    needs_review = team_id is None or kit_type == "desconhecido"
+    # Time é a única coisa sem um fallback confiante — todo o resto (Tipo,
+    # Versão, Peça, Faixa Etária) sempre resolve pra um valor plausível.
+    needs_review = team_id is None
 
     return ParsedTitle(
         team_id=team_id,
