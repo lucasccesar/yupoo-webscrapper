@@ -29,7 +29,7 @@ Uma grafia alternativa de um Time como pode aparecer em um Título Raw (ex.: "Br
 _Avoid_: Sinônimo, Variação
 
 **Divisão (Division)**:
-A liga ou campeonato nacional ao qual um Time de clube pertence (ex.: "Premier League", "Brasileirão"). Só se aplica a clubes — Times de seleção não têm Divisão.
+A liga ou campeonato nacional ao qual um Time pertence (ex.: "Premier League", "Série A (BRA)"). Times de seleção usam o valor fixo `"Seleção"` em vez de uma liga — nunca ficam sem Divisão.
 _Avoid_: Liga (usar Divisão), Campeonato
 
 **Tipo (Kit Type)**:
