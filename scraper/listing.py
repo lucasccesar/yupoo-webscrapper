@@ -13,7 +13,10 @@ def parse_album_cards(html: str) -> list[AlbumStub]:
     stubs: list[AlbumStub] = []
     seen_ids: set[int] = set()
 
-    for anchor in soup.select("a.album3__main[href]"):
+    # album3__main = default /albums/ view (category_commerce layout);
+    # album__main = /albums/?tab=gallery view (flat "album" layout). Both
+    # use the same title-attribute pattern on the anchor.
+    for anchor in soup.select("a.album3__main[href], a.album__main[href]"):
         match = ALBUM_ID_PATTERN.search(anchor["href"])
         if not match:
             continue
@@ -27,7 +30,7 @@ def parse_album_cards(html: str) -> list[AlbumStub]:
 
 
 def fetch_listing_page(session, page: int) -> list[AlbumStub]:
-    response = get_with_retry(session, f"{base_url()}/albums/", params={"page": page})
+    response = get_with_retry(session, f"{base_url()}/albums/", params={"tab": "gallery", "page": page})
     if response is None:
         return []
     return parse_album_cards(response.text)
