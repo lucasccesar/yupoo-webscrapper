@@ -28,6 +28,10 @@ _Avoid_: Clube, Seleção (usar Time para os dois)
 Uma grafia alternativa de um Time como pode aparecer em um Título Raw (ex.: "Brazil", "Brasil" são Apelidos do mesmo Time). Mantido em uma tabela que cresce conforme novas grafias aparecem nos títulos coletados.
 _Avoid_: Sinônimo, Variação
 
+**Divisão (Division)**:
+A liga ou campeonato nacional ao qual um Time de clube pertence (ex.: "Premier League", "Brasileirão"). Só se aplica a clubes — Times de seleção não têm Divisão.
+_Avoid_: Liga (usar Divisão), Campeonato
+
 **Tipo (Kit Type)**:
 A categoria do uniforme retratado no Álbum — home, away, third, goalkeeper, etc. Campo aberto: novos valores são reconhecidos conforme aparecem, sem lista fixa travada.
 _Avoid_: Categoria, Modelo

@@ -1,7 +1,10 @@
 CREATE TABLE IF NOT EXISTS teams (
     id SERIAL PRIMARY KEY,
-    canonical_name TEXT NOT NULL UNIQUE
+    canonical_name TEXT NOT NULL UNIQUE,
+    division TEXT
 );
+
+ALTER TABLE teams ADD COLUMN IF NOT EXISTS division TEXT;
 
 CREATE TABLE IF NOT EXISTS team_aliases (
     id SERIAL PRIMARY KEY,
