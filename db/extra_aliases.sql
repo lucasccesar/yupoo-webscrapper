@@ -8,6 +8,7 @@ JOIN (VALUES
     ('Inter Miami CF', 'miami'),
     ('Liverpool FC', 'lfc'),
     ('Coventry City FC', 'coventry'),
-    ('Newcastle United FC', 'newcastle')
+    ('Newcastle United FC', 'newcastle'),
+    ('Borussia Dortmund', 'dortmund')
 ) AS extra(team_name, alias) ON teams.canonical_name = extra.team_name
 ON CONFLICT (alias) DO NOTHING;
