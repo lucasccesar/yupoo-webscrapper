@@ -1,6 +1,6 @@
 from scraper.parser import parse_title
 
-TEAM_ALIASES = {"brazil": 1, "real madrid": 2, "arsenal": 3, "atlético madrid": 4}
+TEAM_ALIASES = {"brazil": 1, "real madrid": 2, "arsenal": 3, "atlético madrid": 4, "porto": 5}
 
 
 def test_parses_typical_player_version_title():
@@ -85,7 +85,7 @@ def test_unrecognized_title_falls_back_to_jogador_version_but_still_needs_review
 
 
 def test_known_team_with_unrecognized_kit_type_still_needs_review():
-    parsed = parse_title("Brazil Special Collector Item", TEAM_ALIASES)
+    parsed = parse_title("Brazil Collector Item", TEAM_ALIASES)
 
     assert parsed.team_id == 1
     assert parsed.kit_type == "desconhecido"
@@ -142,3 +142,10 @@ def test_team_matches_regardless_of_accent_on_either_side():
     parsed = parse_title("Retro Atletico Madrid 1998/99 Away Jersey S-XXL", TEAM_ALIASES)
 
     assert parsed.team_id == 4
+
+
+def test_special_edition_kit_type():
+    parsed = parse_title("2026/27 Porto Special Edition Blue Jersey S-XXXXL", TEAM_ALIASES)
+
+    assert parsed.kit_type == "special"
+    assert parsed.needs_review is False

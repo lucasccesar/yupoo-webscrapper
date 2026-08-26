@@ -15,6 +15,7 @@ KIT_TYPE_KEYWORDS: list[tuple[str, list[str]]] = [
     ("goleiro", ["goalkeeper", "goleiro", "gk"]),
     ("terceiro", ["third", "3rd", "iii"]),
     ("quarto", ["fourth", "4th", "iv"]),
+    ("special", ["special edition", "special"]),
     ("treino", ["training", "treino"]),
     ("hino", ["anthem", "hino"]),
     ("away", ["away"]),

@@ -1,7 +1,7 @@
 import time
 
 from scraper.album_detail import fetch_album_detail
-from scraper.filters import is_excluded_title
+from scraper.filters import is_excluded_title, is_low_signal_album
 from scraper.http_client import RATE_LIMIT_DELAY_SECONDS, make_session
 from scraper.listing import fetch_listing_page
 from scraper.parser import parse_title
@@ -34,6 +34,9 @@ def run_scrape(conn, team_aliases: dict[str, int], max_pages: int | None = None)
                 continue
 
             parsed = parse_title(detail.title_raw, team_aliases)
+            if is_low_signal_album(len(detail.photos), parsed.team_id):
+                continue
+
             save_album(conn, detail, parsed)
             known_ids.add(stub.id)
             new_count += 1

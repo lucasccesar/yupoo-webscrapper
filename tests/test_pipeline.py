@@ -76,3 +76,19 @@ def test_run_scrape_skips_other_sports_and_casual_items_without_fetching_detail(
     assert new_count == 0
     mock_detail.assert_not_called()
     assert get_known_album_ids(db_conn) == set()
+
+
+def test_run_scrape_skips_low_signal_single_photo_album_without_saving(db_conn):
+    stubs_page_1 = [AlbumStub(id=777, title_raw="FIFA World Cup 2026")]
+    detail = AlbumDetail(
+        id=777, title_raw="FIFA World Cup 2026", permission=0,
+        photos=[Photo(id=1, url="https://photo.yupoo.com/a.jpg", sort=1)],
+    )
+
+    with patch("scraper.pipeline.fetch_listing_page", side_effect=[stubs_page_1, []]), \
+         patch("scraper.pipeline.fetch_album_detail", return_value=detail), \
+         patch("scraper.pipeline.time.sleep"):
+        new_count = run_scrape(db_conn, {})
+
+    assert new_count == 0
+    assert get_known_album_ids(db_conn) == set()
