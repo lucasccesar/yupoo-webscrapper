@@ -1,4 +1,5 @@
 import re
+import unicodedata
 
 from scraper.models import ParsedTitle
 
@@ -81,9 +82,18 @@ def _find_season(text: str) -> str | None:
     return match.group(5)
 
 
+def _strip_accents(text: str) -> str:
+    normalized = unicodedata.normalize("NFKD", text)
+    return "".join(ch for ch in normalized if not unicodedata.combining(ch))
+
+
 def _find_team(text: str, team_aliases: dict[str, int]) -> int | None:
+    # Vendedores frequentemente digitam nome de time sem acento (ex.:
+    # "Atletico Madrid"), mesmo quando o apelido cadastrado tem acento
+    # ("Atlético Madrid"). Compara as duas versões sem acento.
+    normalized_text = _strip_accents(text)
     for alias in sorted(team_aliases.keys(), key=len, reverse=True):
-        if f" {alias} " in text:
+        if f" {_strip_accents(alias)} " in normalized_text:
             return team_aliases[alias]
     return None
 

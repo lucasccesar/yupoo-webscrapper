@@ -1,6 +1,6 @@
 from scraper.parser import parse_title
 
-TEAM_ALIASES = {"brazil": 1, "real madrid": 2, "arsenal": 3}
+TEAM_ALIASES = {"brazil": 1, "real madrid": 2, "arsenal": 3, "atlético madrid": 4}
 
 
 def test_parses_typical_player_version_title():
@@ -119,3 +119,10 @@ def test_old_two_digit_season_pivots_to_1900s():
     parsed = parse_title("98/99 Brazil Retro Home Jersey", TEAM_ALIASES)
 
     assert parsed.season == "1998/1999"
+
+
+def test_team_matches_regardless_of_accent_on_either_side():
+    # alias in the dict is accented ("atlético madrid"); seller's title isn't
+    parsed = parse_title("Retro Atletico Madrid 1998/99 Away Jersey S-XXL", TEAM_ALIASES)
+
+    assert parsed.team_id == 4
