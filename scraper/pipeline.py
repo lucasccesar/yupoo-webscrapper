@@ -1,6 +1,7 @@
 import time
 
 from scraper.album_detail import fetch_album_detail
+from scraper.filters import is_excluded_title
 from scraper.http_client import RATE_LIMIT_DELAY_SECONDS, make_session
 from scraper.listing import fetch_listing_page
 from scraper.parser import parse_title
@@ -23,6 +24,9 @@ def run_scrape(conn, team_aliases: dict[str, int], max_pages: int | None = None)
             if stub.id in known_ids:
                 hit_known_album = True
                 break
+
+            if is_excluded_title(stub.title_raw):
+                continue
 
             detail = fetch_album_detail(session, stub.id)
             time.sleep(RATE_LIMIT_DELAY_SECONDS)

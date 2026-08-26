@@ -60,3 +60,19 @@ def test_run_scrape_stops_when_listing_returns_empty_page(db_conn):
 
     assert new_count == 0
     mock_detail.assert_not_called()
+
+
+def test_run_scrape_skips_other_sports_and_casual_items_without_fetching_detail(db_conn):
+    stubs_page_1 = [
+        AlbumStub(id=555, title_raw="2026 Lakers NBA Jersey S-XXL"),
+        AlbumStub(id=556, title_raw="Casual Brazil T-Shirt S-XXL"),
+    ]
+
+    with patch("scraper.pipeline.fetch_listing_page", side_effect=[stubs_page_1, []]), \
+         patch("scraper.pipeline.fetch_album_detail") as mock_detail, \
+         patch("scraper.pipeline.time.sleep"):
+        new_count = run_scrape(db_conn, {})
+
+    assert new_count == 0
+    mock_detail.assert_not_called()
+    assert get_known_album_ids(db_conn) == set()
