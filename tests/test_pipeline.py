@@ -78,6 +78,29 @@ def test_run_scrape_skips_other_sports_and_casual_items_without_fetching_detail(
     assert get_known_album_ids(db_conn) == set()
 
 
+def test_run_scrape_honors_start_page_to_resume_a_partial_run(db_conn):
+    with db_conn.cursor() as cur:
+        cur.execute("INSERT INTO teams (canonical_name) VALUES ('Brasil') RETURNING id")
+        team_id = cur.fetchone()[0]
+        cur.execute("INSERT INTO team_aliases (team_id, alias) VALUES (%s, 'brazil')", (team_id,))
+    db_conn.commit()
+
+    stubs_page_2 = [AlbumStub(id=888, title_raw="Fan Version 2025 Brazil Away Jersey")]
+    detail_888 = AlbumDetail(
+        id=888, title_raw=stubs_page_2[0].title_raw, permission=0,
+        photos=[Photo(id=1, url="https://photo.yupoo.com/a.jpg", sort=1)],
+    )
+
+    with patch("scraper.pipeline.fetch_listing_page", side_effect=[stubs_page_2, []]) as mock_listing, \
+         patch("scraper.pipeline.fetch_album_detail", return_value=detail_888), \
+         patch("scraper.pipeline.time.sleep"):
+        new_count = run_scrape(db_conn, {"brazil": team_id}, start_page=2)
+
+    assert new_count == 1
+    assert mock_listing.call_args_list[0].args[1] == 2
+    assert get_known_album_ids(db_conn) == {888}
+
+
 def test_run_scrape_skips_low_signal_single_photo_album_without_saving(db_conn):
     stubs_page_1 = [AlbumStub(id=777, title_raw="FIFA World Cup 2026")]
     detail = AlbumDetail(

@@ -8,11 +8,13 @@ from scraper.parser import parse_title
 from scraper.storage import get_known_album_ids, save_album
 
 
-def run_scrape(conn, team_aliases: dict[str, int], max_pages: int | None = None) -> int:
+def run_scrape(
+    conn, team_aliases: dict[str, int], max_pages: int | None = None, start_page: int = 1
+) -> int:
     session = make_session()
     known_ids = get_known_album_ids(conn)
     new_count = 0
-    page = 1
+    page = start_page
 
     while True:
         stubs = fetch_listing_page(session, page)
