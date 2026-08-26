@@ -45,19 +45,19 @@ A categoria do uniforme retratado no Álbum — home, away, third, goalkeeper, e
 _Avoid_: Categoria, Modelo
 
 **Versão (Version)**:
-O nível/linha do uniforme — jogador (player version), torcedor (fan version), retrô, concept, etc. Campo aberto, mesma lógica do Tipo.
-_Avoid_: Qualidade, Grade
+O nível/linha do uniforme — jogador (player version) ou torcedor (fan version); concept é um terceiro valor à parte. Um Álbum retrô continua sendo jogador ou torcedor (retrô não é um valor de Versão — já fica implícito na Temporada, um ano antigo). Fallback é `"jogador"`, não Desconhecido, mesma lógica de Peça/Faixa Etária: a maioria dos títulos não diz "player"/"fan" explicitamente, e jogador é a opção correta por padrão.
+_Avoid_: Qualidade, Grade, Retrô (Retrô não é Versão — é implícito na Temporada)
 
 **Temporada (Season)**:
 O ano ou intervalo de anos ao qual o uniforme se refere, extraído do Título Raw.
 _Avoid_: Ano, Ciclo
 
 **Desconhecido**:
-O valor de Tipo ou Versão quando o Título Raw não contém um termo reconhecido. É um resultado válido de parsing incerto, nunca tratado como erro.
+O valor de Tipo quando o Título Raw não contém um termo reconhecido. É um resultado válido de parsing incerto, nunca tratado como erro. Peça, Faixa Etária e Versão não usam Desconhecido — têm fallback próprio (camisa/adulto/jogador) por serem a opção correta na maioria dos casos.
 _Avoid_: Null, Vazio, Erro
 
 **Necessita Revisão (needs_review)**:
-Marca um Álbum cujo Time não foi identificado, ou cujo Tipo e Versão vieram ambos Desconhecido — sinaliza parsing de baixa confiança para revisão futura (manual ou por reprocessamento das regras).
+Marca um Álbum cujo Time não foi identificado, ou cujo Tipo veio Desconhecido — sinaliza parsing de baixa confiança para revisão futura (manual ou por reprocessamento das regras). Peça, Faixa Etária e Versão nunca disparam Necessita Revisão sozinhos: seus fallbacks são presunções aceitas, não incerteza.
 _Avoid_: Pendente, Inválido
 
 **Marca d'água (Watermark)**:

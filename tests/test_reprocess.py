@@ -19,7 +19,7 @@ def test_reprocess_updates_albums_using_current_parsing_rules(db_conn):
         row = cur.fetchone()
 
     assert updated == 1
-    assert row == (team_id, "away", "retro", False)
+    assert row == (team_id, "away", "jogador", False)
 
 
 def test_reprocess_returns_zero_when_no_albums(db_conn):

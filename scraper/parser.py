@@ -21,10 +21,14 @@ KIT_TYPE_KEYWORDS: list[tuple[str, list[str]]] = [
     ("home", ["home"]),
 ]
 
+# "Retro" não é um valor de Versão próprio — um item retrô ainda é jogador
+# ou torcedor (a mesma regra abaixo decide qual, olhando as outras palavras
+# do título). O fato de ser retrô já fica implícito na Temporada (um ano
+# antigo). Fallback é "jogador": a esmagadora maioria dos títulos não diz
+# "player"/"fan" explicitamente, e jogador é a opção correta por padrão.
 VERSION_KEYWORDS: list[tuple[str, list[str]]] = [
     ("jogador", ["player version", "players edition", "jogador", "player", "players"]),
     ("torcedor", ["fan version", "torcedor", "fan"]),
-    ("retro", ["retro", "retrô"]),
     ("concept", ["concept"]),
 ]
 
@@ -49,12 +53,14 @@ AGE_GROUP_KEYWORDS: list[tuple[str, list[str]]] = [
 ]
 
 
-def _find_first_keyword(text: str, keyword_groups: list[tuple[str, list[str]]]) -> str:
+def _find_first_keyword(
+    text: str, keyword_groups: list[tuple[str, list[str]]], default: str = "desconhecido"
+) -> str:
     for label, keywords in keyword_groups:
         for keyword in keywords:
             if f" {keyword} " in text:
                 return label
-    return "desconhecido"
+    return default
 
 
 def _expand_two_digit_year(yy: str) -> str:
@@ -119,11 +125,11 @@ def parse_title(title_raw: str, team_aliases: dict[str, int]) -> ParsedTitle:
 
     team_id = _find_team(text, team_aliases)
     kit_type = _find_first_keyword(text, KIT_TYPE_KEYWORDS)
-    version = _find_first_keyword(text, VERSION_KEYWORDS)
+    version = _find_first_keyword(text, VERSION_KEYWORDS, default="jogador")
     season = _find_season(text)
     garment = _find_garment(text)
     age_group = _find_age_group(text)
-    needs_review = team_id is None or (kit_type == "desconhecido" and version == "desconhecido")
+    needs_review = team_id is None or kit_type == "desconhecido"
 
     return ParsedTitle(
         team_id=team_id,
