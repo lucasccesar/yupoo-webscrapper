@@ -19,10 +19,13 @@ CREATE TABLE IF NOT EXISTS albums (
     team_id INTEGER REFERENCES teams(id),
     kit_type TEXT NOT NULL DEFAULT 'desconhecido',
     version TEXT NOT NULL DEFAULT 'desconhecido',
+    garment TEXT NOT NULL DEFAULT 'camisa',
     season TEXT,
     needs_review BOOLEAN NOT NULL DEFAULT FALSE,
     scraped_at TIMESTAMPTZ NOT NULL DEFAULT now()
 );
+
+ALTER TABLE albums ADD COLUMN IF NOT EXISTS garment TEXT NOT NULL DEFAULT 'camisa';
 
 CREATE TABLE IF NOT EXISTS photos (
     id BIGINT PRIMARY KEY,

@@ -23,6 +23,18 @@ VERSION_KEYWORDS: list[tuple[str, list[str]]] = [
     ("concept", ["concept"]),
 ]
 
+# Peça do vestuário sendo anunciada — não confundir com Tipo (home/away/...)
+# nem Versão (jogador/torcedor/...), que continuam se aplicando independente
+# da peça. Fallback é "camisa" (não "desconhecido"): a esmagadora maioria dos
+# títulos não escreve a palavra "jersey"/"camisa" explicitamente, então tratar
+# a ausência de shorts/corta-vento/manga longa como "é uma camisa" é o valor
+# correto na prática, não um chute.
+GARMENT_KEYWORDS: list[tuple[str, list[str]]] = [
+    ("manga longa", ["long sleeve", "long-sleeve", "long sleeved", "long-sleeved", "manga longa"]),
+    ("shorts", ["shorts"]),
+    ("corta-vento", ["windbreaker", "wind breaker", "corta-vento"]),
+]
+
 
 def _find_first_keyword(text: str, keyword_groups: list[tuple[str, list[str]]]) -> str:
     for label, keywords in keyword_groups:
@@ -51,6 +63,14 @@ def _find_team(text: str, team_aliases: dict[str, int]) -> int | None:
     return None
 
 
+def _find_garment(text: str) -> str:
+    for label, keywords in GARMENT_KEYWORDS:
+        for keyword in keywords:
+            if f" {keyword} " in text:
+                return label
+    return "camisa"
+
+
 def parse_title(title_raw: str, team_aliases: dict[str, int]) -> ParsedTitle:
     text = f" {title_raw.lower()} "
 
@@ -58,6 +78,7 @@ def parse_title(title_raw: str, team_aliases: dict[str, int]) -> ParsedTitle:
     kit_type = _find_first_keyword(text, KIT_TYPE_KEYWORDS)
     version = _find_first_keyword(text, VERSION_KEYWORDS)
     season = _find_season(text)
+    garment = _find_garment(text)
     needs_review = team_id is None or (kit_type == "desconhecido" and version == "desconhecido")
 
     return ParsedTitle(
@@ -65,5 +86,6 @@ def parse_title(title_raw: str, team_aliases: dict[str, int]) -> ParsedTitle:
         kit_type=kit_type,
         version=version,
         season=season,
+        garment=garment,
         needs_review=needs_review,
     )

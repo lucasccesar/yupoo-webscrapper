@@ -28,4 +28,5 @@ class ParsedTitle:
     kit_type: str
     version: str
     season: str | None
+    garment: str
     needs_review: bool

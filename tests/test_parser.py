@@ -10,7 +10,34 @@ def test_parses_typical_player_version_title():
     assert parsed.kit_type == "home"
     assert parsed.version == "jogador"
     assert parsed.season == "2026"
+    assert parsed.garment == "camisa"
     assert parsed.needs_review is False
+
+
+def test_parses_shorts():
+    parsed = parse_title("2026 Brazil Home Shorts S-XXL", TEAM_ALIASES)
+
+    assert parsed.garment == "shorts"
+
+
+def test_parses_windbreaker():
+    parsed = parse_title("2026 Real Madrid Windbreaker Jacket S-XXL", TEAM_ALIASES)
+
+    assert parsed.garment == "corta-vento"
+
+
+def test_parses_long_sleeve_with_player_version():
+    parsed = parse_title("Long-sleeved 2026 Brazil home jersey, Player Version S-XXXXL", TEAM_ALIASES)
+
+    assert parsed.garment == "manga longa"
+    assert parsed.version == "jogador"
+
+
+def test_retro_jersey_defaults_to_camisa_garment():
+    parsed = parse_title("Retro 1998 Brazil Home Jersey", TEAM_ALIASES)
+
+    assert parsed.garment == "camisa"
+    assert parsed.version == "retro"
 
 
 def test_parses_fan_version_with_season_range():

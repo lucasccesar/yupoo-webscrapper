@@ -32,6 +32,10 @@ _Avoid_: Sinônimo, Variação
 A liga ou campeonato nacional ao qual um Time pertence (ex.: "Premier League", "Série A (BRA)"). Times de seleção usam o valor fixo `"Seleção"` em vez de uma liga — nunca ficam sem Divisão.
 _Avoid_: Liga (usar Divisão), Campeonato
 
+**Peça (Garment)**:
+A peça de vestuário anunciada no Álbum — camisa, shorts, corta-vento ou manga longa. Independente do Tipo e da Versão, que continuam se aplicando (uma manga longa pode ser jogador ou torcedor, por exemplo). Fallback é `"camisa"`, não Desconhecido — é a peça esmagadoramente mais comum na Loja, e a maioria dos títulos não a nomeia explicitamente.
+_Avoid_: Tipo de produto, Categoria (usar Tipo pra home/away)
+
 **Tipo (Kit Type)**:
 A categoria do uniforme retratado no Álbum — home, away, third, goalkeeper, etc. Campo aberto: novos valores são reconhecidos conforme aparecem, sem lista fixa travada.
 _Avoid_: Categoria, Modelo
