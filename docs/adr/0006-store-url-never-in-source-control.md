@@ -1,0 +1,5 @@
+# URL da loja nunca aparece no código-fonte nem em texto versionado
+
+O repositório pode vir a ser compartilhado, e a identidade do fornecedor (qual loja Yupoo está sendo copiada) é informação que o dono do projeto não quer expor publicamente. Decidimos que a URL da Loja só existe em `YUPOO_STORE_URL`, uma variável de ambiente lida de `.env` (arquivo local, coberto pelo `.gitignore`) — nunca como constante no código, nunca em fixture de teste, nunca em documentação commitada. `scraper/http_client.py` expõe uma função `base_url()` que lê essa variável e falha explicitamente (`KeyError`) se ela não estiver definida, em vez de cair para um valor padrão.
+
+**Consequences:** testes automatizados não podem usar a URL real como dado de exemplo — usam um domínio placeholder (`exampleshop.x.yupoo.com`) injetado via `monkeypatch.setenv`, e fixtures capturadas ao vivo da loja real (JSON de álbum, HTML de listagem) têm qualquer identificador da loja (ex.: nome de bucket do CDN de fotos) substituído pelo mesmo placeholder antes de entrar no repositório. Qualquer nova fixture capturada da loja real precisa passar por essa mesma limpeza antes de ser commitada.

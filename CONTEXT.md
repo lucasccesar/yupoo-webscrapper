@@ -1,0 +1,53 @@
+# Yupoo Jersey Catalog Scraper
+
+Coleta o catálogo de uma loja Yupoo de camisas de futebol (organizado em álbuns de fotos) e armazena os dados de forma estruturada, para no futuro alimentar um site que exibe esse catálogo.
+
+## Language
+
+**Loja (Store)**:
+A conta Yupoo de um vendedor específico cujo catálogo é coletado. Este projeto coleta uma única loja fixa; a URL dessa loja não é versionada — vive só em configuração local (`YUPOO_STORE_URL`), nunca no código-fonte ou em texto commitado.
+_Avoid_: Vendedor, Fornecedor
+
+**Álbum (Album)**:
+Um item do catálogo da Loja — corresponde a uma camisa específica e contém uma ou mais Fotos. É a unidade fundamental de coleta.
+_Avoid_: Produto, Item, Listagem
+
+**Foto (Photo)**:
+Uma imagem individual pertencente a um Álbum, referenciada pela sua URL — nunca baixada ou copiada para armazenamento próprio.
+_Avoid_: Imagem, Arquivo
+
+**Título Raw (Raw Title)**:
+O texto do título do Álbum exatamente como o vendedor escreveu, sem nenhuma normalização. Sempre preservado, mesmo quando o Álbum é parseado com sucesso.
+_Avoid_: Nome, Descrição
+
+**Time (Team)**:
+O nome canônico e normalizado da seleção ou clube retratado no Álbum, resolvido a partir do Título Raw via um Apelido conhecido.
+_Avoid_: Clube, Seleção (usar Time para os dois)
+
+**Apelido (Alias)**:
+Uma grafia alternativa de um Time como pode aparecer em um Título Raw (ex.: "Brazil", "Brasil" são Apelidos do mesmo Time). Mantido em uma tabela que cresce conforme novas grafias aparecem nos títulos coletados.
+_Avoid_: Sinônimo, Variação
+
+**Tipo (Kit Type)**:
+A categoria do uniforme retratado no Álbum — home, away, third, goalkeeper, etc. Campo aberto: novos valores são reconhecidos conforme aparecem, sem lista fixa travada.
+_Avoid_: Categoria, Modelo
+
+**Versão (Version)**:
+O nível/linha do uniforme — jogador (player version), torcedor (fan version), retrô, concept, etc. Campo aberto, mesma lógica do Tipo.
+_Avoid_: Qualidade, Grade
+
+**Temporada (Season)**:
+O ano ou intervalo de anos ao qual o uniforme se refere, extraído do Título Raw.
+_Avoid_: Ano, Ciclo
+
+**Desconhecido**:
+O valor de Tipo ou Versão quando o Título Raw não contém um termo reconhecido. É um resultado válido de parsing incerto, nunca tratado como erro.
+_Avoid_: Null, Vazio, Erro
+
+**Necessita Revisão (needs_review)**:
+Marca um Álbum cujo Time não foi identificado, ou cujo Tipo e Versão vieram ambos Desconhecido — sinaliza parsing de baixa confiança para revisão futura (manual ou por reprocessamento das regras).
+_Avoid_: Pendente, Inválido
+
+**Marca d'água (Watermark)**:
+O Álbum mais recente já coletado em uma execução anterior. Uma nova coleta percorre a Loja do mais novo para o mais antigo e para assim que encontra a Marca d'água, presumindo que tudo além dela já foi coletado.
+_Avoid_: Checkpoint, Cursor
