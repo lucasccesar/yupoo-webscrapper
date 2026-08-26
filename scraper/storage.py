@@ -12,8 +12,8 @@ def save_album(conn, detail: AlbumDetail, parsed: ParsedTitle) -> None:
     with conn.cursor() as cur:
         cur.execute(
             """
-            INSERT INTO albums (id, url, title_raw, team_id, kit_type, version, garment, season, needs_review)
-            VALUES (%s, %s, %s, %s, %s, %s, %s, %s, %s)
+            INSERT INTO albums (id, url, title_raw, team_id, kit_type, version, garment, age_group, season, needs_review)
+            VALUES (%s, %s, %s, %s, %s, %s, %s, %s, %s, %s)
             ON CONFLICT (id) DO NOTHING
             """,
             (
@@ -24,6 +24,7 @@ def save_album(conn, detail: AlbumDetail, parsed: ParsedTitle) -> None:
                 parsed.kit_type,
                 parsed.version,
                 parsed.garment,
+                parsed.age_group,
                 parsed.season,
                 parsed.needs_review,
             ),

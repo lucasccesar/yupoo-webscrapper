@@ -33,8 +33,12 @@ A liga ou campeonato nacional ao qual um Time pertence (ex.: "Premier League", "
 _Avoid_: Liga (usar Divisão), Campeonato
 
 **Peça (Garment)**:
-A peça de vestuário anunciada no Álbum — camisa, shorts, corta-vento ou manga longa. Independente do Tipo e da Versão, que continuam se aplicando (uma manga longa pode ser jogador ou torcedor, por exemplo). Fallback é `"camisa"`, não Desconhecido — é a peça esmagadoramente mais comum na Loja, e a maioria dos títulos não a nomeia explicitamente.
+A peça de vestuário anunciada no Álbum — camisa, shorts, calça, corta-vento ou manga longa. Independente do Tipo e da Versão, que continuam se aplicando (uma manga longa pode ser jogador ou torcedor, por exemplo). Fallback é `"camisa"`, não Desconhecido — é a peça esmagadoramente mais comum na Loja, e a maioria dos títulos não a nomeia explicitamente.
 _Avoid_: Tipo de produto, Categoria (usar Tipo pra home/away)
+
+**Faixa Etária (Age Group)**:
+Se o Álbum é infantil ou adulto. Independente de Tipo, Versão e Peça. Fallback é `"adulto"`, mesma lógica da Peça — a Loja raramente escreve "adult", só sinaliza quando é `"infantil"` (ex.: "Kids").
+_Avoid_: Idade, Tamanho (Tamanho é uma dimensão física à parte, não capturada)
 
 **Tipo (Kit Type)**:
 A categoria do uniforme retratado no Álbum — home, away, third, goalkeeper, etc. Campo aberto: novos valores são reconhecidos conforme aparecem, sem lista fixa travada.

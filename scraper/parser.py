@@ -2,14 +2,18 @@ import re
 
 from scraper.models import ParsedTitle
 
+# Três formatos de temporada: ano cheio + ano cheio/2-dígitos ("2024/25"),
+# 2-dígitos/2-dígitos ("20/21", "25-26"), e ano cheio isolado ("2026").
 SEASON_PATTERN = re.compile(
-    r"\b((?:19|20)\d{2})\s*[/\-]\s*((?:19|20)\d{2}|\d{2})\b|\b((?:19|20)\d{2})\b"
+    r"\b((?:19|20)\d{2})\s*[/\-]\s*((?:19|20)\d{2}|\d{2})\b"
+    r"|\b(\d{2})\s*[/\-]\s*(\d{2})\b"
+    r"|\b((?:19|20)\d{2})\b"
 )
 
 KIT_TYPE_KEYWORDS: list[tuple[str, list[str]]] = [
     ("goleiro", ["goalkeeper", "goleiro", "gk"]),
-    ("terceiro", ["third", "3rd"]),
-    ("quarto", ["fourth", "4th"]),
+    ("terceiro", ["third", "3rd", "iii"]),
+    ("quarto", ["fourth", "4th", "iv"]),
     ("treino", ["training", "treino"]),
     ("hino", ["anthem", "hino"]),
     ("away", ["away"]),
@@ -17,7 +21,7 @@ KIT_TYPE_KEYWORDS: list[tuple[str, list[str]]] = [
 ]
 
 VERSION_KEYWORDS: list[tuple[str, list[str]]] = [
-    ("jogador", ["player version", "jogador", "player"]),
+    ("jogador", ["player version", "players edition", "jogador", "player", "players"]),
     ("torcedor", ["fan version", "torcedor", "fan"]),
     ("retro", ["retro", "retrô"]),
     ("concept", ["concept"]),
@@ -27,12 +31,20 @@ VERSION_KEYWORDS: list[tuple[str, list[str]]] = [
 # nem Versão (jogador/torcedor/...), que continuam se aplicando independente
 # da peça. Fallback é "camisa" (não "desconhecido"): a esmagadora maioria dos
 # títulos não escreve a palavra "jersey"/"camisa" explicitamente, então tratar
-# a ausência de shorts/corta-vento/manga longa como "é uma camisa" é o valor
-# correto na prática, não um chute.
+# a ausência de shorts/corta-vento/manga longa/calça como "é uma camisa" é o
+# valor correto na prática, não um chute.
 GARMENT_KEYWORDS: list[tuple[str, list[str]]] = [
     ("manga longa", ["long sleeve", "long-sleeve", "long sleeved", "long-sleeved", "manga longa"]),
     ("shorts", ["shorts"]),
+    ("calça", ["pants", "trousers", "calça", "calca"]),
     ("corta-vento", ["windbreaker", "wind breaker", "corta-vento"]),
+]
+
+# Faixa etária. Fallback "adulto" pelo mesmo motivo do Peça: é a esmagadora
+# maioria e o título quase nunca diz "adult" explicitamente, só sinaliza a
+# exceção ("Kids").
+AGE_GROUP_KEYWORDS: list[tuple[str, list[str]]] = [
+    ("infantil", ["kids", "kid", "youth", "infantil", "juvenil"]),
 ]
 
 
@@ -44,16 +56,29 @@ def _find_first_keyword(text: str, keyword_groups: list[tuple[str, list[str]]]) 
     return "desconhecido"
 
 
+def _expand_two_digit_year(yy: str) -> str:
+    # Pivô comum pra temporadas escritas só com 2 dígitos: "00"-"30" vira
+    # 20XX, "31"-"99" vira 19XX (cobre tanto "20/21" quanto retrôs "98/99").
+    return ("19" if int(yy) > 30 else "20") + yy
+
+
 def _find_season(text: str) -> str | None:
     match = SEASON_PATTERN.search(text)
     if not match:
         return None
+
     if match.group(1) and match.group(2):
         start, end = match.group(1), match.group(2)
         if len(end) == 2:
             end = start[:2] + end
         return f"{start}/{end}"
-    return match.group(3)
+
+    if match.group(3) and match.group(4):
+        start = _expand_two_digit_year(match.group(3))
+        end = _expand_two_digit_year(match.group(4))
+        return f"{start}/{end}"
+
+    return match.group(5)
 
 
 def _find_team(text: str, team_aliases: dict[str, int]) -> int | None:
@@ -71,6 +96,14 @@ def _find_garment(text: str) -> str:
     return "camisa"
 
 
+def _find_age_group(text: str) -> str:
+    for label, keywords in AGE_GROUP_KEYWORDS:
+        for keyword in keywords:
+            if f" {keyword} " in text:
+                return label
+    return "adulto"
+
+
 def parse_title(title_raw: str, team_aliases: dict[str, int]) -> ParsedTitle:
     text = f" {title_raw.lower()} "
 
@@ -79,6 +112,7 @@ def parse_title(title_raw: str, team_aliases: dict[str, int]) -> ParsedTitle:
     version = _find_first_keyword(text, VERSION_KEYWORDS)
     season = _find_season(text)
     garment = _find_garment(text)
+    age_group = _find_age_group(text)
     needs_review = team_id is None or (kit_type == "desconhecido" and version == "desconhecido")
 
     return ParsedTitle(
@@ -87,5 +121,6 @@ def parse_title(title_raw: str, team_aliases: dict[str, int]) -> ParsedTitle:
         version=version,
         season=season,
         garment=garment,
+        age_group=age_group,
         needs_review=needs_review,
     )

@@ -29,4 +29,5 @@ class ParsedTitle:
     version: str
     season: str | None
     garment: str
+    age_group: str
     needs_review: bool

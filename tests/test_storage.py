@@ -26,14 +26,16 @@ def test_save_album_persists_album_and_photos(db_conn, monkeypatch):
         ],
     )
     parsed = ParsedTitle(
-        team_id=None, kit_type="home", version="jogador", season="2026", garment="camisa", needs_review=True
+        team_id=None, kit_type="home", version="jogador", season="2026",
+        garment="camisa", age_group="adulto", needs_review=True,
     )
 
     save_album(db_conn, detail, parsed)
 
     with db_conn.cursor() as cur:
         cur.execute(
-            "SELECT url, title_raw, kit_type, version, garment, season, needs_review FROM albums WHERE id = 230479842"
+            "SELECT url, title_raw, kit_type, version, garment, age_group, season, needs_review "
+            "FROM albums WHERE id = 230479842"
         )
         row = cur.fetchone()
         cur.execute("SELECT count(*) FROM photos WHERE album_id = 230479842")
@@ -45,6 +47,7 @@ def test_save_album_persists_album_and_photos(db_conn, monkeypatch):
         "home",
         "jogador",
         "camisa",
+        "adulto",
         "2026",
         True,
     )
@@ -55,7 +58,8 @@ def test_save_album_is_idempotent(db_conn, monkeypatch):
     monkeypatch.setenv("YUPOO_STORE_URL", TEST_STORE_URL)
     detail = AlbumDetail(id=1, title_raw="t", permission=0, photos=[Photo(id=1, url="u", sort=1)])
     parsed = ParsedTitle(
-        team_id=None, kit_type="desconhecido", version="desconhecido", season=None, garment="camisa", needs_review=True
+        team_id=None, kit_type="desconhecido", version="desconhecido", season=None,
+        garment="camisa", age_group="adulto", needs_review=True,
     )
 
     save_album(db_conn, detail, parsed)

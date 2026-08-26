@@ -20,12 +20,14 @@ CREATE TABLE IF NOT EXISTS albums (
     kit_type TEXT NOT NULL DEFAULT 'desconhecido',
     version TEXT NOT NULL DEFAULT 'desconhecido',
     garment TEXT NOT NULL DEFAULT 'camisa',
+    age_group TEXT NOT NULL DEFAULT 'adulto',
     season TEXT,
     needs_review BOOLEAN NOT NULL DEFAULT FALSE,
     scraped_at TIMESTAMPTZ NOT NULL DEFAULT now()
 );
 
 ALTER TABLE albums ADD COLUMN IF NOT EXISTS garment TEXT NOT NULL DEFAULT 'camisa';
+ALTER TABLE albums ADD COLUMN IF NOT EXISTS age_group TEXT NOT NULL DEFAULT 'adulto';
 
 CREATE TABLE IF NOT EXISTS photos (
     id BIGINT PRIMARY KEY,

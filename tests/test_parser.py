@@ -1,6 +1,6 @@
 from scraper.parser import parse_title
 
-TEAM_ALIASES = {"brazil": 1, "real madrid": 2}
+TEAM_ALIASES = {"brazil": 1, "real madrid": 2, "arsenal": 3}
 
 
 def test_parses_typical_player_version_title():
@@ -75,3 +75,47 @@ def test_known_team_with_unrecognized_kit_type_still_needs_review_if_version_als
     assert parsed.kit_type == "desconhecido"
     assert parsed.version == "desconhecido"
     assert parsed.needs_review is True
+
+
+def test_parses_players_edition_with_roman_numeral_kit_and_pants_garment():
+    parsed = parse_title("Players Edition 2024/25 Arsenal III Pants S-XXL", TEAM_ALIASES)
+
+    assert parsed.team_id == 3
+    assert parsed.kit_type == "terceiro"
+    assert parsed.version == "jogador"
+    assert parsed.garment == "calça"
+    assert parsed.season == "2024/2025"
+
+
+def test_parses_two_digit_season_with_slash():
+    parsed = parse_title("20/21 Windbreaker Arsenal Red S-XXL", TEAM_ALIASES)
+
+    assert parsed.season == "2020/2021"
+    assert parsed.garment == "corta-vento"
+
+
+def test_parses_two_digit_season_with_dash_and_kids_flag():
+    parsed = parse_title("Kids 2025/26 Arsenal Away Kit Sizes 16-28", TEAM_ALIASES)
+
+    assert parsed.season == "2025/2026"
+    assert parsed.kit_type == "away"
+    assert parsed.age_group == "infantil"
+
+
+def test_parses_full_real_example_with_long_sleeve_and_dash_season():
+    parsed = parse_title(
+        "25-26 Arsenal Home Long Sleeve Kit Player Version Shirt AAAAJIN Wholesale Yupoo",
+        TEAM_ALIASES,
+    )
+
+    assert parsed.season == "2025/2026"
+    assert parsed.kit_type == "home"
+    assert parsed.version == "jogador"
+    assert parsed.garment == "manga longa"
+    assert parsed.age_group == "adulto"
+
+
+def test_old_two_digit_season_pivots_to_1900s():
+    parsed = parse_title("98/99 Brazil Retro Home Jersey", TEAM_ALIASES)
+
+    assert parsed.season == "1998/1999"
