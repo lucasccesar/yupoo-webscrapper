@@ -158,6 +158,26 @@ def test_team_matches_when_alias_is_glued_directly_to_the_season():
     assert parsed.team_id == 7
 
 
+def test_team_matches_with_possessive_apostrophe_glued_to_it():
+    parsed = parse_title("22/23 player version Arsenal's third away S-XXL", {"arsenal": 8})
+
+    assert parsed.team_id == 8
+
+
+def test_team_matches_with_comma_glued_to_it():
+    parsed = parse_title("Retro 19/20 Inter, 3rd away, black", {"inter": 9})
+
+    assert parsed.team_id == 9
+
+
+def test_alias_with_apostrophe_still_matches_its_own_punctuation():
+    parsed = parse_title(
+        "Retro 1994/95 Newell's Old Boys Home Jersey S-XXL", {"newell's old boys": 10}
+    )
+
+    assert parsed.team_id == 10
+
+
 def test_team_matches_regardless_of_accent_on_either_side():
     # alias in the dict is accented ("atlético madrid"); seller's title isn't
     parsed = parse_title("Retro Atletico Madrid 1998/99 Away Jersey S-XXL", TEAM_ALIASES)

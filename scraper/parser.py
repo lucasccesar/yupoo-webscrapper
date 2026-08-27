@@ -109,8 +109,15 @@ def _find_team(text: str, team_aliases: dict[str, int]) -> int | None:
     # espaço nos dois lados.
     normalized_text = re.sub(r"(?<=[0-9])(?=[a-z])", " ", normalized_text)
     normalized_text = re.sub(r"(?<=[a-z])(?=[0-9])", " ", normalized_text)
+    # Apóstrofo/vírgula colados no nome do time (ex.: "Arsenal's third",
+    # "Inter, 3rd") também quebram a exigência de espaço nos dois lados.
+    # Tratados como espaço nos dois lados da comparação, então um apelido
+    # que já tem apóstrofo (ex.: "newell's old boys") continua batendo.
+    normalized_text = re.sub(r"[',]", " ", normalized_text)
+    normalized_text = re.sub(r"\s+", " ", normalized_text)
     for alias in sorted(team_aliases.keys(), key=len, reverse=True):
-        if f" {_strip_accents(alias)} " in normalized_text:
+        normalized_alias = re.sub(r"\s+", " ", re.sub(r"[',]", " ", _strip_accents(alias))).strip()
+        if f" {normalized_alias} " in normalized_text:
             return team_aliases[alias]
     return None
 
