@@ -83,6 +83,9 @@ JOIN (VALUES
     ('Celtic FC', 'celtics'),
     ('Celtic FC', 'celtic'),
     ('Rangers FC', 'ranger'),
-    ('Rangers FC', 'rangers')
+    ('Rangers FC', 'rangers'),
+    ('Tigres UANL', 'tigers'),
+    ('Vitória', 'victoria'),
+    ('Sporting CP', 'lisbon')
 ) AS extra(team_name, alias) ON teams.canonical_name = extra.team_name
 ON CONFLICT (alias) DO NOTHING;
