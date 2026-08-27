@@ -103,6 +103,12 @@ def _find_team(text: str, team_aliases: dict[str, int]) -> int | None:
     # "Atletico Madrid"), mesmo quando o apelido cadastrado tem acento
     # ("Atlético Madrid"). Compara as duas versões sem acento.
     normalized_text = _strip_accents(text)
+    # Muitos títulos colam a temporada direto no nome do time sem espaço
+    # (ex.: "23/24PSG", "AC2006/07", "PSG13/14"). Sem isso, o alias nunca
+    # bateria mesmo estando cadastrado, porque a checagem abaixo exige
+    # espaço nos dois lados.
+    normalized_text = re.sub(r"(?<=[0-9])(?=[a-z])", " ", normalized_text)
+    normalized_text = re.sub(r"(?<=[a-z])(?=[0-9])", " ", normalized_text)
     for alias in sorted(team_aliases.keys(), key=len, reverse=True):
         if f" {_strip_accents(alias)} " in normalized_text:
             return team_aliases[alias]

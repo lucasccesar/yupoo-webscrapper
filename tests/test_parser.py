@@ -146,6 +146,18 @@ def test_old_two_digit_season_pivots_to_1900s():
     assert parsed.season == "1998/1999"
 
 
+def test_team_matches_when_season_is_glued_directly_to_the_alias():
+    parsed = parse_title("23/24PSG Home Jersey S-XXL", {"psg": 6})
+
+    assert parsed.team_id == 6
+
+
+def test_team_matches_when_alias_is_glued_directly_to_the_season():
+    parsed = parse_title("Retro AC2006/07 Home S-XXL", {"ac": 7})
+
+    assert parsed.team_id == 7
+
+
 def test_team_matches_regardless_of_accent_on_either_side():
     # alias in the dict is accented ("atlético madrid"); seller's title isn't
     parsed = parse_title("Retro Atletico Madrid 1998/99 Away Jersey S-XXL", TEAM_ALIASES)
