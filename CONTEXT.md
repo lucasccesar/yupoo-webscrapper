@@ -45,7 +45,7 @@ A categoria do uniforme retratado no Álbum — home, away, third, goalkeeper, s
 _Avoid_: Categoria, Modelo
 
 **Versão (Version)**:
-O nível/linha do uniforme — jogador (player version) ou torcedor (fan version); concept é um terceiro valor à parte. Um Álbum retrô continua sendo jogador ou torcedor (retrô não é um valor de Versão — já fica implícito na Temporada, um ano antigo). Fallback é `"jogador"`, não Desconhecido, mesma lógica de Peça/Faixa Etária: a maioria dos títulos não diz "player"/"fan" explicitamente, e jogador é a opção correta por padrão.
+O nível/linha do uniforme — jogador (player version) ou torcedor (fan version); concept é um terceiro valor à parte. Um Álbum retrô continua sendo jogador ou torcedor (retrô não é um valor de Versão — já fica implícito na Temporada, um ano antigo). Fallback é `"torcedor"`, não Desconhecido: só é classificado como `"jogador"` quando o Título Raw cita explicitamente uma palavra-chave de versão jogador ("player version", "players edition", "jogador", "player", "players"); na ausência delas, assume-se torcedor.
 _Avoid_: Qualidade, Grade, Retrô (Retrô não é Versão — é implícito na Temporada)
 
 **Temporada (Season)**:
@@ -53,7 +53,7 @@ O ano ou intervalo de anos ao qual o uniforme se refere, extraído do Título Ra
 _Avoid_: Ano, Ciclo
 
 **Necessita Revisão (needs_review)**:
-Marca um Álbum cujo Time não foi identificado a partir do Título Raw — o único campo sem um fallback confiante. Tipo, Versão, Peça e Faixa Etária sempre resolvem pra um valor plausível (special/jogador/camisa/adulto) e nunca disparam Necessita Revisão sozinhos: seus fallbacks são presunções aceitas, não incerteza.
+Marca um Álbum cujo Time não foi identificado a partir do Título Raw — o único campo sem um fallback confiante. Tipo, Versão, Peça e Faixa Etária sempre resolvem pra um valor plausível (special/torcedor/camisa/adulto) e nunca disparam Necessita Revisão sozinhos: seus fallbacks são presunções aceitas, não incerteza.
 _Avoid_: Pendente, Inválido, Desconhecido (não existe mais um valor "desconhecido" nos campos — Time é encontrado ou não, não há meio-termo)
 
 **Marca d'água (Watermark)**:

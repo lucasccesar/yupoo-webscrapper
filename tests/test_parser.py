@@ -39,16 +39,16 @@ def test_retro_jersey_defaults_to_camisa_garment():
     assert parsed.garment == "camisa"
 
 
-def test_plain_jersey_with_no_version_wording_defaults_to_jogador():
+def test_plain_jersey_with_no_version_wording_defaults_to_torcedor():
     parsed = parse_title("2026/27 Arsenal Home Jersey S-XXXXL", TEAM_ALIASES)
 
-    assert parsed.version == "jogador"
+    assert parsed.version == "torcedor"
 
 
-def test_retro_with_no_version_wording_defaults_to_jogador():
+def test_retro_with_no_version_wording_defaults_to_torcedor():
     parsed = parse_title("Retro 1998 Brazil Home Jersey", TEAM_ALIASES)
 
-    assert parsed.version == "jogador"
+    assert parsed.version == "torcedor"
 
 
 def test_retro_with_explicit_fan_version_is_torcedor():
@@ -74,12 +74,12 @@ def test_parses_retro_kit_with_pre_2000_season():
     assert parsed.season == "1998"
 
 
-def test_unrecognized_title_falls_back_to_special_and_jogador_but_still_needs_review():
+def test_unrecognized_title_falls_back_to_special_and_torcedor_but_still_needs_review():
     parsed = parse_title("FIFA World Cup 2026", TEAM_ALIASES)
 
     assert parsed.team_id is None
     assert parsed.kit_type == "special"
-    assert parsed.version == "jogador"
+    assert parsed.version == "torcedor"
     assert parsed.season == "2026"
     assert parsed.needs_review is True
 
@@ -89,7 +89,7 @@ def test_known_team_with_no_kit_type_wording_defaults_to_special_and_does_not_ne
 
     assert parsed.team_id == 1
     assert parsed.kit_type == "special"
-    assert parsed.version == "jogador"
+    assert parsed.version == "torcedor"
     assert parsed.needs_review is False
 
 

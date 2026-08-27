@@ -28,8 +28,9 @@ KIT_TYPE_KEYWORDS: list[tuple[str, list[str]]] = [
 # "Retro" não é um valor de Versão próprio — um item retrô ainda é jogador
 # ou torcedor (a mesma regra abaixo decide qual, olhando as outras palavras
 # do título). O fato de ser retrô já fica implícito na Temporada (um ano
-# antigo). Fallback é "jogador": a esmagadora maioria dos títulos não diz
-# "player"/"fan" explicitamente, e jogador é a opção correta por padrão.
+# antigo). Fallback é "torcedor": só vira "jogador" quando o título cita
+# explicitamente uma das palavras-chave abaixo; na ausência delas, assume-se
+# torcedor.
 VERSION_KEYWORDS: list[tuple[str, list[str]]] = [
     ("jogador", ["player version", "players edition", "jogador", "player", "players"]),
     ("torcedor", ["fan version", "torcedor", "fan"]),
@@ -129,7 +130,7 @@ def parse_title(title_raw: str, team_aliases: dict[str, int]) -> ParsedTitle:
 
     team_id = _find_team(text, team_aliases)
     kit_type = _find_first_keyword(text, KIT_TYPE_KEYWORDS, default="special")
-    version = _find_first_keyword(text, VERSION_KEYWORDS, default="jogador")
+    version = _find_first_keyword(text, VERSION_KEYWORDS, default="torcedor")
     season = _find_season(text)
     garment = _find_garment(text)
     age_group = _find_age_group(text)
