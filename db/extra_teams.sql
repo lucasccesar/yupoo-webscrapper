@@ -111,7 +111,8 @@ INSERT INTO teams (canonical_name, division) VALUES
     ('Barry Town United', NULL),
     ('Paysandu Sport Club', NULL),
     ('Sport Club do Recife', 'Série B (BRA)'),
-    ('Atlético Junior', NULL)
+    ('Atlético Junior', NULL),
+    ('Associação Portuguesa de Desportos', NULL)
 ON CONFLICT (canonical_name) DO UPDATE SET division = EXCLUDED.division;
 
 INSERT INTO team_aliases (team_id, alias)
@@ -237,6 +238,9 @@ JOIN (VALUES
     ('Sport Club do Recife', 'sport recife'),
     ('Sport Club do Recife', 'sport club do recife'),
     ('Atlético Junior', 'barranquilla'),
-    ('Atlético Junior', 'atletico junior')
+    ('Atlético Junior', 'atletico junior'),
+    ('Associação Portuguesa de Desportos', 'associao portuguesa de desportos'),
+    ('Associação Portuguesa de Desportos', 'portuguesa desportos'),
+    ('Associação Portuguesa de Desportos', 'portuguesa')
 ) AS extra(team_name, alias) ON teams.canonical_name = extra.team_name
 ON CONFLICT (alias) DO NOTHING;

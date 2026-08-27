@@ -93,6 +93,8 @@ JOIN (VALUES
     ('Sevilla FC', 'seville'),
     ('Portugal', 'portuguese'),
     ('Atlético Mineiro', 'mineiro'),
-    ('Torino FC', 'turin')
+    ('Torino FC', 'turin'),
+    ('Turquia', 'turkish'),
+    ('Paris Saint-Germain', 'paris')
 ) AS extra(team_name, alias) ON teams.canonical_name = extra.team_name
 ON CONFLICT (alias) DO NOTHING;
