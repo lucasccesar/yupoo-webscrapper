@@ -1,3 +1,4 @@
+import html
 import re
 import unicodedata
 
@@ -98,7 +99,23 @@ def _strip_accents(text: str) -> str:
     return "".join(ch for ch in normalized if not unicodedata.combining(ch))
 
 
-def _find_team(text: str, team_aliases: dict[str, int]) -> int | None:
+# Bloco Unicode "Mathematical Alphanumeric Symbols", usado por vendedores
+# pra deixar parte do título em negrito/estilizado (ex.: "Real Madrid𝙂𝙐𝘾𝘾𝙄").
+# Alfanumérico normal colado direto nele, sem espaço, quebra o casamento.
+_STYLIZED_UNICODE_PATTERN = re.compile(r"[\U0001D400-\U0001D7FF]+")
+
+
+def _find_team(title_raw: str, team_aliases: dict[str, int]) -> int | None:
+    # Alguns títulos guardam entidade HTML literal em vez do caractere (ex.:
+    # "Newell&#x27;s Old Boys" em vez de "Newell's Old Boys").
+    text = html.unescape(title_raw)
+    # Nome de time colado em CamelCase sem espaço (ex.: "shirtVenezia",
+    # "VeniceFC") — insere espaço na transição minúscula->maiúscula.
+    text = re.sub(r"(?<=[a-z])(?=[A-Z])", " ", text)
+    # Texto estilizado (negrito unicode) colado direto no nome do time.
+    text = _STYLIZED_UNICODE_PATTERN.sub(" ", text)
+    text = f" {text.lower()} "
+
     # Vendedores frequentemente digitam nome de time sem acento (ex.:
     # "Atletico Madrid"), mesmo quando o apelido cadastrado tem acento
     # ("Atlético Madrid"). Compara as duas versões sem acento.
@@ -141,7 +158,7 @@ def _find_age_group(text: str) -> str:
 def parse_title(title_raw: str, team_aliases: dict[str, int]) -> ParsedTitle:
     text = f" {title_raw.lower()} "
 
-    team_id = _find_team(text, team_aliases)
+    team_id = _find_team(title_raw, team_aliases)
     kit_type = _find_first_keyword(text, KIT_TYPE_KEYWORDS, default="special")
     version = _find_first_keyword(text, VERSION_KEYWORDS, default="torcedor")
     season = _find_season(text)

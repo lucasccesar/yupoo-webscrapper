@@ -178,6 +178,30 @@ def test_alias_with_apostrophe_still_matches_its_own_punctuation():
     assert parsed.team_id == 10
 
 
+def test_team_matches_when_title_has_a_literal_html_entity():
+    parsed = parse_title(
+        "Retro 1994/95 Newell&#x27;s Old Boys Home Jersey S-XXL",
+        {"newell's old boys": 11},
+    )
+
+    assert parsed.team_id == 11
+
+
+def test_team_matches_when_alias_is_glued_in_camel_case():
+    parsed = parse_title("22/23 Long sleeve shirtVenezia away S-XXL", {"venezia": 12})
+
+    assert parsed.team_id == 12
+
+
+def test_team_matches_when_stylized_unicode_text_is_glued_to_it():
+    parsed = parse_title(
+        "Player Edition 2024/25 Real Madrid𝙂𝙐𝘾𝘾𝙄 GC Joint Edition S-XXXXL",
+        {"real madrid": 13},
+    )
+
+    assert parsed.team_id == 13
+
+
 def test_team_matches_regardless_of_accent_on_either_side():
     # alias in the dict is accented ("atlético madrid"); seller's title isn't
     parsed = parse_title("Retro Atletico Madrid 1998/99 Away Jersey S-XXL", TEAM_ALIASES)
