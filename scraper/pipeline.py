@@ -9,7 +9,11 @@ from scraper.storage import get_known_album_ids, save_album
 
 
 def run_scrape(
-    conn, team_aliases: dict[str, int], max_pages: int | None = None, start_page: int = 1
+    conn,
+    team_aliases: dict[str, int],
+    max_pages: int | None = None,
+    start_page: int = 1,
+    stop_at_watermark: bool = True,
 ) -> int:
     session = make_session()
     known_ids = get_known_album_ids(conn)
@@ -24,8 +28,10 @@ def run_scrape(
         hit_known_album = False
         for stub in stubs:
             if stub.id in known_ids:
-                hit_known_album = True
-                break
+                if stop_at_watermark:
+                    hit_known_album = True
+                    break
+                continue
 
             if is_excluded_title(stub.title_raw):
                 continue
