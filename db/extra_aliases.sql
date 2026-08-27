@@ -86,6 +86,13 @@ JOIN (VALUES
     ('Rangers FC', 'rangers'),
     ('Tigres UANL', 'tigers'),
     ('Vitória', 'victoria'),
-    ('Sporting CP', 'lisbon')
+    ('Sporting CP', 'lisbon'),
+    ('Atlético de Madrid', 'atletico'),
+    ('Los Angeles Football Club', 'los angeles'),
+    ('AS Roma', 'rome'),
+    ('Sevilla FC', 'seville'),
+    ('Portugal', 'portuguese'),
+    ('Atlético Mineiro', 'mineiro'),
+    ('Torino FC', 'turin')
 ) AS extra(team_name, alias) ON teams.canonical_name = extra.team_name
 ON CONFLICT (alias) DO NOTHING;
